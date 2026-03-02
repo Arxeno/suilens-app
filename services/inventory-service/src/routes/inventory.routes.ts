@@ -1,16 +1,16 @@
-import { Elysia, t } from 'elysia';
-import { db } from '../db';
-import { inventory, branches, reservations } from '../db/schema';
-import { eq, and, sql } from 'drizzle-orm';
+import { Elysia, t } from "elysia";
+import { db } from "../db";
+import { inventory, branches, reservations } from "../db/schema";
+import { eq, and, sql } from "drizzle-orm";
 
-export const inventoryRoutes = new Elysia({ prefix: '/api' })
+export const inventoryRoutes = new Elysia({ prefix: "/api" })
   // Get all branches
-  .get('/branches', async () => {
+  .get("/branches", async () => {
     return db.select().from(branches);
   })
   // Get inventory for a specific lens across all branches
   .get(
-    '/inventory/lenses/:lensId',
+    "/inventory/lenses/:lensId",
     async ({ params }) => {
       const results = await db
         .select({
@@ -34,11 +34,11 @@ export const inventoryRoutes = new Elysia({ prefix: '/api' })
     },
     {
       params: t.Object({ lensId: t.String() }),
-    }
+    },
   )
   // Reserve stock (called synchronously by Order Service)
   .post(
-    '/inventory/reserve',
+    "/inventory/reserve",
     async ({ body, set }) => {
       const { orderId, lensId, branchCode, quantity } = body;
 
@@ -48,15 +48,23 @@ export const inventoryRoutes = new Elysia({ prefix: '/api' })
         .from(reservations)
         .where(eq(reservations.orderId, orderId));
 
-      if (existingReservation.length > 0 && existingReservation[0].released === 0) {
-        return { success: true, message: 'Already reserved for this order' };
+      if (
+        existingReservation.length > 0 &&
+        existingReservation[0].released === 0
+      ) {
+        return { success: true, message: "Already reserved for this order" };
       }
 
       // Find inventory record
       const inv = await db
         .select()
         .from(inventory)
-        .where(and(eq(inventory.lensId, lensId), eq(inventory.branchCode, branchCode)));
+        .where(
+          and(
+            eq(inventory.lensId, lensId),
+            eq(inventory.branchCode, branchCode),
+          ),
+        );
 
       if (!inv[0]) {
         set.status = 409;
@@ -65,7 +73,9 @@ export const inventoryRoutes = new Elysia({ prefix: '/api' })
 
       if (inv[0].availableQuantity < quantity) {
         set.status = 409;
-        return { error: `Insufficient stock at branch ${branchCode}. Available: ${inv[0].availableQuantity}` };
+        return {
+          error: `Insufficient stock at branch ${branchCode}. Available: ${inv[0].availableQuantity}`,
+        };
       }
 
       // Decrease available quantity
@@ -74,7 +84,12 @@ export const inventoryRoutes = new Elysia({ prefix: '/api' })
         .set({
           availableQuantity: sql`${inventory.availableQuantity} - ${quantity}`,
         })
-        .where(and(eq(inventory.lensId, lensId), eq(inventory.branchCode, branchCode)));
+        .where(
+          and(
+            eq(inventory.lensId, lensId),
+            eq(inventory.branchCode, branchCode),
+          ),
+        );
 
       // Record reservation for idempotency tracking
       await db.insert(reservations).values({
@@ -85,8 +100,10 @@ export const inventoryRoutes = new Elysia({ prefix: '/api' })
         released: 0,
       });
 
-      console.log(`Reserved ${quantity} unit(s) of lens ${lensId} at branch ${branchCode} for order ${orderId}`);
-      return { success: true, message: 'Stock reserved successfully' };
+      console.log(
+        `Reserved ${quantity} unit(s) of lens ${lensId} at branch ${branchCode} for order ${orderId}`,
+      );
+      return { success: true, message: "Stock reserved successfully" };
     },
     {
       body: t.Object({
@@ -95,11 +112,11 @@ export const inventoryRoutes = new Elysia({ prefix: '/api' })
         branchCode: t.String(),
         quantity: t.Number(),
       }),
-    }
+    },
   )
   // Release stock (can be called via API or event)
   .post(
-    '/inventory/release',
+    "/inventory/release",
     async ({ body, set }) => {
       const { orderId, lensId, branchCode, quantity } = body;
 
@@ -111,12 +128,19 @@ export const inventoryRoutes = new Elysia({ prefix: '/api' })
 
       if (!reservation[0]) {
         // No reservation found — nothing to release
-        return { success: true, message: 'No reservation found for this order (already released or never reserved)' };
+        return {
+          success: true,
+          message:
+            "No reservation found for this order (already released or never reserved)",
+        };
       }
 
       if (reservation[0].released === 1) {
         // Already released — idempotent
-        return { success: true, message: 'Stock already released for this order' };
+        return {
+          success: true,
+          message: "Stock already released for this order",
+        };
       }
 
       // Increase available quantity
@@ -125,13 +149,23 @@ export const inventoryRoutes = new Elysia({ prefix: '/api' })
         .set({
           availableQuantity: sql`${inventory.availableQuantity} + ${reservation[0].quantity}`,
         })
-        .where(and(eq(inventory.lensId, reservation[0].lensId), eq(inventory.branchCode, reservation[0].branchCode)));
+        .where(
+          and(
+            eq(inventory.lensId, reservation[0].lensId),
+            eq(inventory.branchCode, reservation[0].branchCode),
+          ),
+        );
 
       // Mark reservation as released
-      await db.update(reservations).set({ released: 1 }).where(eq(reservations.orderId, orderId));
+      await db
+        .update(reservations)
+        .set({ released: 1 })
+        .where(eq(reservations.orderId, orderId));
 
-      console.log(`Released ${reservation[0].quantity} unit(s) for order ${orderId}`);
-      return { success: true, message: 'Stock released successfully' };
+      console.log(
+        `Released ${reservation[0].quantity} unit(s) for order ${orderId}`,
+      );
+      return { success: true, message: "Stock released successfully" };
     },
     {
       body: t.Object({
@@ -140,5 +174,5 @@ export const inventoryRoutes = new Elysia({ prefix: '/api' })
         branchCode: t.String(),
         quantity: t.Number(),
       }),
-    }
+    },
   );

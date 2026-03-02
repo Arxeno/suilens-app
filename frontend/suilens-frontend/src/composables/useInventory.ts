@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/vue-query';
+import { useQuery } from "@tanstack/vue-query";
 
 export interface BranchInventory {
   id: string;
@@ -21,23 +21,25 @@ export interface Branch {
   address: string;
 }
 
-const API_BASE = '/api';
+const API_BASE = "/api";
 
-async function fetchInventoryByLens(lensId: string): Promise<BranchInventory[]> {
+async function fetchInventoryByLens(
+  lensId: string,
+): Promise<BranchInventory[]> {
   const res = await fetch(`${API_BASE}/inventory/lenses/${lensId}`);
-  if (!res.ok) throw new Error('Failed to fetch inventory');
+  if (!res.ok) throw new Error("Failed to fetch inventory");
   return res.json();
 }
 
 async function fetchBranches(): Promise<Branch[]> {
   const res = await fetch(`${API_BASE}/branches`);
-  if (!res.ok) throw new Error('Failed to fetch branches');
+  if (!res.ok) throw new Error("Failed to fetch branches");
   return res.json();
 }
 
 export function useInventory(lensId: () => string) {
   return useQuery({
-    queryKey: ['inventory', lensId()],
+    queryKey: ["inventory", lensId()],
     queryFn: () => fetchInventoryByLens(lensId()),
     enabled: !!lensId(),
   });
@@ -45,7 +47,7 @@ export function useInventory(lensId: () => string) {
 
 export function useBranches() {
   return useQuery({
-    queryKey: ['branches'],
+    queryKey: ["branches"],
     queryFn: fetchBranches,
   });
 }

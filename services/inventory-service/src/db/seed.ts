@@ -1,27 +1,29 @@
-import { db } from './index';
-import { branches, inventory } from './schema';
+import { db } from "./index";
+import { branches, inventory } from "./schema";
 
 // Lens IDs will be fetched from catalog service seed
 // We use a placeholder approach: seed inventory after catalog is seeded
 // The CATALOG_SERVICE_URL env var is used to fetch lens IDs
 
-const CATALOG_SERVICE_URL = process.env.CATALOG_SERVICE_URL || 'http://localhost:3001';
+const CATALOG_SERVICE_URL =
+  process.env.CATALOG_SERVICE_URL || "http://localhost:3001";
 
 const branchSeedData = [
   {
-    code: 'KB-JKT-S',
-    name: 'Kebayoran Baru, Jakarta Selatan',
-    address: 'Jl. Senopati No. 10, Kebayoran Baru, Jakarta Selatan 12190',
+    code: "KB-JKT-S",
+    name: "Kebayoran Baru, Jakarta Selatan",
+    address: "Jl. Senopati No. 10, Kebayoran Baru, Jakarta Selatan 12190",
   },
   {
-    code: 'KB-JKT-E',
-    name: 'Jatinegara, Jakarta Timur',
-    address: 'Jl. Matraman Raya No. 25, Jatinegara, Jakarta Timur 13150',
+    code: "KB-JKT-E",
+    name: "Jatinegara, Jakarta Timur",
+    address: "Jl. Matraman Raya No. 25, Jatinegara, Jakarta Timur 13150",
   },
   {
-    code: 'KB-JKT-N',
-    name: 'Kelapa Gading, Jakarta Utara',
-    address: 'Jl. Boulevard Raya Blok A No. 5, Kelapa Gading, Jakarta Utara 14240',
+    code: "KB-JKT-N",
+    name: "Kelapa Gading, Jakarta Utara",
+    address:
+      "Jl. Boulevard Raya Blok A No. 5, Kelapa Gading, Jakarta Utara 14240",
   },
 ];
 
@@ -39,17 +41,17 @@ async function seed() {
   // Check if branches already seeded
   const existingBranches = await db.select().from(branches);
   if (existingBranches.length > 0) {
-    console.log('Inventory already seeded, skipping.');
+    console.log("Inventory already seeded, skipping.");
     process.exit(0);
   }
 
   // Seed branches
-  console.log('Seeding branches...');
+  console.log("Seeding branches...");
   await db.insert(branches).values(branchSeedData);
   console.log(`Seeded ${branchSeedData.length} branches.`);
 
   // Fetch lens IDs from Catalog Service
-  console.log('Fetching lenses from Catalog Service...');
+  console.log("Fetching lenses from Catalog Service...");
   let lensIds: string[] = [];
   let retries = 0;
   while (retries < 15) {
@@ -69,7 +71,7 @@ async function seed() {
   }
 
   if (lensIds.length === 0) {
-    console.error('Failed to fetch lenses from Catalog Service. Exiting.');
+    console.error("Failed to fetch lenses from Catalog Service. Exiting.");
     process.exit(1);
   }
 

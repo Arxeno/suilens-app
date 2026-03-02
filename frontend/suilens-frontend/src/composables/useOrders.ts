@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/vue-query";
 
 export interface Order {
   id: string;
@@ -28,41 +28,41 @@ export interface CreateOrderInput {
   endDate: string;
 }
 
-const API_BASE = '/api';
+const API_BASE = "/api";
 
 async function fetchOrders(): Promise<Order[]> {
   const res = await fetch(`${API_BASE}/orders`);
-  if (!res.ok) throw new Error('Failed to fetch orders');
+  if (!res.ok) throw new Error("Failed to fetch orders");
   return res.json();
 }
 
 async function createOrder(input: CreateOrderInput): Promise<Order> {
   const res = await fetch(`${API_BASE}/orders`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
   });
   if (!res.ok) {
     const error = await res.json();
-    throw new Error((error as any).error || 'Failed to create order');
+    throw new Error((error as any).error || "Failed to create order");
   }
   return res.json();
 }
 
 async function cancelOrder(id: string): Promise<Order> {
   const res = await fetch(`${API_BASE}/orders/${id}/cancel`, {
-    method: 'PATCH',
+    method: "PATCH",
   });
   if (!res.ok) {
     const error = await res.json();
-    throw new Error((error as any).error || 'Failed to cancel order');
+    throw new Error((error as any).error || "Failed to cancel order");
   }
   return res.json();
 }
 
 export function useOrders() {
   return useQuery({
-    queryKey: ['orders'],
+    queryKey: ["orders"],
     queryFn: fetchOrders,
   });
 }
@@ -72,8 +72,8 @@ export function useCreateOrder() {
   return useMutation({
     mutationFn: createOrder,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['orders'] });
-      queryClient.invalidateQueries({ queryKey: ['inventory'] });
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
+      queryClient.invalidateQueries({ queryKey: ["inventory"] });
     },
   });
 }
@@ -83,8 +83,8 @@ export function useCancelOrder() {
   return useMutation({
     mutationFn: cancelOrder,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['orders'] });
-      queryClient.invalidateQueries({ queryKey: ['inventory'] });
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
+      queryClient.invalidateQueries({ queryKey: ["inventory"] });
     },
   });
 }
