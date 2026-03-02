@@ -1,0 +1,22 @@
+{
+  "name": "inventory-service",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "bun run --watch src/index.ts",
+    "start": "bun run src/index.ts",
+    "db:push": "bunx drizzle-kit push",
+    "db:seed": "bun run src/db/seed.ts"
+  },
+  "dependencies": {
+    "elysia": "^1.2.25",
+    "@elysiajs/cors": "^1.2.0",
+    "drizzle-orm": "^0.39.3",
+    "postgres": "^3.4.5",
+    "amqplib": "^0.10.5"
+  },
+  "devDependencies": {
+    "drizzle-kit": "^0.30.5",
+    "@types/bun": "^1.2.4",
+    "@types/amqplib": "^0.10.6"
+  }
+}
