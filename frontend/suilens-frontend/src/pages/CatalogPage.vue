@@ -75,7 +75,7 @@
               :rules="[rules.required]"
               prepend-icon="mdi-store"
               class="mb-2"
-              :disabled="!inventoryData || inventoryData.length === 0"
+              
             />
             <v-text-field
               v-model="orderForm.startDate"
@@ -109,7 +109,7 @@
             color="primary"
             variant="elevated"
             :loading="createOrderMutation.isPending.value"
-            :disabled="!formValid || !selectedBranchHasStock"
+            :disabled="!formValid"
             @click="submitOrder"
           >
             Pesan Sekarang
@@ -150,14 +150,11 @@ const {
   isLoading: inventoryLoading,
 } = useInventory(() => selectedLensId.value);
 
-const branchOptions = computed(() => {
-  if (!inventoryData.value) return [];
-  return inventoryData.value.map((inv) => ({
-    text: `${inv.branch?.name || inv.branchCode} (${inv.availableQuantity} tersedia)`,
-    value: inv.branchCode,
-    disabled: inv.availableQuantity <= 0,
-  }));
-});
+const branchOptions = [
+  { text: 'KB-JKT-S — Kebayoran Baru, Jakarta Selatan', value: 'KB-JKT-S' },
+  { text: 'KB-JKT-E — Jatinegara, Jakarta Timur', value: 'KB-JKT-E' },
+  { text: 'KB-JKT-N — Kelapa Gading, Jakarta Utara', value: 'KB-JKT-N' },
+];
 
 const selectedBranchHasStock = computed(() => {
   if (!orderForm.value.branchCode || !inventoryData.value) return false;
